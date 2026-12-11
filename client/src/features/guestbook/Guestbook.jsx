@@ -17,6 +17,7 @@ export default function Guestbook() {
 
   const sign = async () => {
     const strokes = padRef.current?.getStrokes() ?? [];
+    const strokeColors = padRef.current?.getStrokeColors() ?? [];
     if (strokes.length === 0) {
       setNote("draw something first ✍");
       return;
@@ -24,7 +25,7 @@ export default function Guestbook() {
     setSending(true);
     setNote("");
     try {
-      await post({ name: name.trim(), color, strokes, hp });
+      await post({ name: name.trim(), color, strokes, strokeColors, hp });
       padRef.current.clear();
       setName("");
       setNote("signed — thanks for leaving your mark ✓");

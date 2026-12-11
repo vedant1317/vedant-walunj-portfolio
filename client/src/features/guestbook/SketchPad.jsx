@@ -7,14 +7,17 @@ const MAX_STROKES = 60;
 const SketchPad = forwardRef(function SketchPad({ color }, ref) {
   const canvasRef = useRef(null);
   const strokesRef = useRef([]); // [[[x,y],...], ...] normalized
+  const colorsRef = useRef([]); // pen colour of each stroke, parallel to strokesRef
   const drawing = useRef(false);
   const [empty, setEmpty] = useState(true);
 
   useImperativeHandle(ref, () => ({
     getStrokes: () => strokesRef.current,
+    getStrokeColors: () => colorsRef.current,
     isEmpty: () => strokesRef.current.length === 0,
     clear: () => {
       strokesRef.current = [];
+      colorsRef.current = [];
       setEmpty(true);
       const c = canvasRef.current;
       c?.getContext("2d").clearRect(0, 0, c.width, c.height);
@@ -36,11 +39,12 @@ const SketchPad = forwardRef(function SketchPad({ color }, ref) {
       ctx.lineWidth = 2.4;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
-      for (const path of strokesRef.current) {
+      strokesRef.current.forEach((path, i) => {
+        ctx.strokeStyle = colorsRef.current[i];
         ctx.beginPath();
         path.forEach(([x, y], i) => (i ? ctx.lineTo(x * r.width, y * r.height) : ctx.moveTo(x * r.width, y * r.height)));
         ctx.stroke();
-      }
+      });
     };
     fit();
     const ro = new ResizeObserver(fit);
@@ -61,6 +65,7 @@ const SketchPad = forwardRef(function SketchPad({ color }, ref) {
     e.currentTarget.setPointerCapture(e.pointerId);
     drawing.current = true;
     strokesRef.current.push([pos(e)]);
+    colorsRef.current.push(color);
     setEmpty(false);
   };
 
@@ -72,7 +77,7 @@ const SketchPad = forwardRef(function SketchPad({ color }, ref) {
     const [px, py] = path[path.length - 1];
     const [x, y] = pos(e);
     path.push([x, y]);
-    ctx.strokeStyle = color;
+    ctx.strokeStyle = colorsRef.current[colorsRef.current.length - 1];
     ctx.lineWidth = 2.4;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";

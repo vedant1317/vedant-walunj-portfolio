@@ -34,6 +34,7 @@ const sketchSchema = new mongoose.Schema(
     name: { type: String, trim: true, maxlength: 40, default: "" },
     color: { type: String, trim: true, maxlength: 12, default: "#d8f651" },
     strokes: { type: Array, default: [] }, // [[[x,y],...], ...] with x,y in 0..1
+    strokeColors: { type: [String], default: [] }, // parallel to strokes; falls back to `color`
   },
   { timestamps: true }
 );
@@ -47,9 +48,12 @@ function sanitizeSketch(body) {
   if (typeof body.hp === "string" && body.hp.trim() !== "") return null; // honeypot
   const strokes = Array.isArray(body.strokes) ? body.strokes : [];
   if (strokes.length === 0 || strokes.length > 60) return null;
+  const color = typeof body.color === "string" && HEX.test(body.color.trim()) ? body.color.trim() : "#d8f651";
+  const rawColors = Array.isArray(body.strokeColors) ? body.strokeColors : [];
   let points = 0;
   const clean = [];
-  for (const s of strokes) {
+  const cleanColors = [];
+  for (const [i, s] of strokes.entries()) {
     if (!Array.isArray(s) || s.length < 2) continue;
     const path = [];
     for (const p of s) {
@@ -60,13 +64,16 @@ function sanitizeSketch(body) {
       path.push([Math.min(1, Math.max(0, +x.toFixed(3))), Math.min(1, Math.max(0, +y.toFixed(3)))]);
       if (++points > 2500) break;
     }
-    if (path.length >= 2) clean.push(path);
+    if (path.length >= 2) {
+      clean.push(path);
+      const c = rawColors[i];
+      cleanColors.push(typeof c === "string" && HEX.test(c.trim()) ? c.trim() : color);
+    }
     if (points > 2500) break;
   }
   if (clean.length === 0) return null;
   const name = typeof body.name === "string" ? body.name.trim().slice(0, 40) : "";
-  const color = typeof body.color === "string" && HEX.test(body.color.trim()) ? body.color.trim() : "#d8f651";
-  return { name, color, strokes: clean };
+  return { name, color, strokes: clean, strokeColors: cleanColors };
 }
 
 mongoose
@@ -247,7 +254,7 @@ app.get("/api/guestbook", async (_req, res) => {
   try {
     if (dbReady) {
       const rows = await Sketch.find().sort({ createdAt: -1 }).limit(24).lean();
-      return res.json(rows.map((r) => ({ name: r.name, color: r.color, strokes: r.strokes, createdAt: r.createdAt })));
+      return res.json(rows.map((r) => ({ name: r.name, color: r.color, strokes: r.strokes, strokeColors: r.strokeColors || [], createdAt: r.createdAt })));
     }
     return res.json([...memorySketches].slice(-24).reverse());
   } catch (err) {
