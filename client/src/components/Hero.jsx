@@ -147,8 +147,8 @@ export default function Hero({ profile }) {
             </p>
             <p className="hero-role-line">
               Software engineer at the intersection of{" "}
-              <WordFlip words={profile.roles} /> — currently Technical Intern @ ARCON,
-              B.Tech IT @ KJ Somaiya (9.55 CGPA).
+              <WordFlip words={profile.roles} /> — B.Tech IT @ KJ Somaiya (9.5 CGPA),
+              previously Technical Intern @ ARCON.
             </p>
           </motion.div>
         </div>

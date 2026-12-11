@@ -5,7 +5,7 @@ export const fallbackProfile = {
   email: "vedantwalunj1317@gmail.com",
   phone: "+91 8928615023",
   summary:
-    "IT engineering student at KJ Somaiya College of Engineering (CGPA 9.55, Honors in AI) and Technical Intern at ARCON.",
+    "IT engineering student at KJ Somaiya College of Engineering (CGPA 9.5, Honors in AI), previously a Technical Intern at ARCON.",
   links: {
     github: "https://github.com/vedant1317",
     linkedin: "https://www.linkedin.com/in/vedantwalunj/",
@@ -13,8 +13,8 @@ export const fallbackProfile = {
   },
   stats: [
     {
-      value: 9.55,
-      decimals: 2,
+      value: 9.5,
+      decimals: 1,
       suffix: "",
       label: "CGPA",
       context: "B.Tech IT + Honors in AI, KJ Somaiya College of Engineering",
@@ -45,9 +45,9 @@ export const fallbackProfile = {
     {
       role: "Technical Intern",
       org: "ARCON",
-      period: "Jun 2026 – Present",
+      period: "Jun – Jul 2026",
       points: [
-        "Working in the DevOps team on a cloud security initiative that automates CVE extraction and remediation across AWS services.",
+        "Worked in the DevOps team on a cloud security initiative that automated CVE extraction and remediation across AWS services.",
         "Built a boto3-based CloudTrail audit pipeline that ingests management events across UAT and production AWS accounts and classifies IAM and network-security events — root account usage, MFA changes, policy attachments, AdministratorAccess grants, and Elastic IP lifecycle.",
         "Automated prioritized daily security summaries per environment, turning raw CloudTrail logs into review-ready reports mapped to a monitoring-priority matrix.",
       ],
@@ -122,7 +122,7 @@ export const fallbackProfile = {
       school: "KJ Somaiya College of Engineering",
       degree: "B.Tech in Information Technology, Honors in AI",
       period: "2023 – 2027",
-      score: "CGPA 9.55",
+      score: "CGPA 9.5",
     },
     { school: "Ryan International School, Sanpada", degree: "HSC", period: "2023", score: "85%" },
     { school: "St Mary's ICSE School", degree: "SSC", period: "2021", score: "97.33%" },
